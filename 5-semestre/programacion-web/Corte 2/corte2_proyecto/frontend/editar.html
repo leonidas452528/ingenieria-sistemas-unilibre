@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Editar estudiante</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/tinymce@7/tinymce.min.js" referrerpolicy="origin"></script>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="container">
+    <a href="index.html" class="navbar-brand">🎓 Estudiantes</a>
+    <div class="navbar-links">
+      <a href="index.html">Lista</a>
+      <a href="agregar.html">Agregar</a>
+    </div>
+  </div>
+</nav>
+
+<div class="spinner-overlay" id="spinner"><div class="spinner"></div></div>
+
+<main class="container">
+  <div class="page-header">
+    <h1 id="titulo-pagina">Editar estudiante</h1>
+    <div style="display:flex;gap:.5rem">
+      <a href="index.html" class="btn btn-secondary">← Volver</a>
+      <a id="btn-ver" href="#" class="btn btn-secondary">Ver detalle</a>
+    </div>
+  </div>
+
+  <div id="alerta"></div>
+
+  <div class="card card-body" id="form-container">
+    <!-- Se rellena con JS después de cargar los datos -->
+    <p style="color:var(--color-muted)">Cargando datos…</p>
+  </div>
+</main>
+
+<div class="toast-container" id="toasts"></div>
+
+<script type="module">
+import { obtenerEstudiante, actualizarEstudiante, subirFoto, eliminarFoto, listarPaises, listarCiudades } from "./js/api.js?v=2";
+import { mostrarToast } from "./js/ui.js";
+import { selectBuscable } from "./js/select.js";
+
+const params    = new URLSearchParams(location.search);
+const id        = params.get("id");
+const spinner   = document.getElementById("spinner");
+const alertaEl  = document.getElementById("alerta");
+const contenedor = document.getElementById("form-container");
+
+if (!id) { window.location.href = "index.html"; }
+
+document.getElementById("btn-ver").href = `detalle.html?id=${id}`;
+
+// ── Construir formulario ──────────────────────────────────────────
+function buildForm(estudiante) {
+  contenedor.innerHTML = `
+    <!-- Nombre -->
+    <div class="form-group">
+      <label class="form-label" for="nombre">Nombre completo *</label>
+      <input type="text" id="nombre" class="form-control" value="${estudiante.nombre}" required>
+    </div>
+
+    <!-- Email -->
+    <div class="form-group">
+      <label class="form-label" for="email">Email *</label>
+      <input type="email" id="email" class="form-control" value="${estudiante.email}" required>
+    </div>
+
+    <!-- País / Ciudad -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+      <div class="form-group">
+        <label class="form-label" for="pais">País</label>
+        <div class="select-wrapper">
+          <select id="pais" class="form-control">
+            <option value="">— Seleccione —</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="ciudad">Ciudad</label>
+        <div class="select-wrapper">
+          <select id="ciudad" class="form-control" disabled>
+            <option value="">— Primero elija un país —</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Descripción -->
+    <div class="form-group">
+      <label class="form-label">Descripción</label>
+      <textarea id="descripcion">${estudiante.descripcion || ""}</textarea>
+    </div>
+
+    <!-- Foto actual -->
+    <div class="form-group">
+      <label class="form-label">Foto actual</label>
+      <div id="foto-actual-container">
+        ${estudiante.foto
+          ? `<div style="display:flex;align-items:center;gap:1rem">
+               <img src="http://localhost:8000/static/${estudiante.foto}" style="width:100px;height:100px;object-fit:cover;border-radius:8px;border:1px solid var(--color-border)" alt="Foto actual">
+               <button type="button" id="btn-quitar-foto" class="btn btn-danger btn-sm">Quitar foto</button>
+             </div>`
+          : `<p style="font-size:.85rem;color:var(--color-muted)">Sin foto</p>`}
+      </div>
+    </div>
+
+    <!-- Cambiar foto -->
+    <div class="form-group">
+      <label class="form-label">Cambiar foto</label>
+      <label class="foto-upload-area" for="foto-input">
+        <div id="foto-label">
+          <span style="font-size:1.5rem">📷</span>
+          <p style="font-size:.85rem;color:var(--color-muted);margin-top:.4rem">
+            Haz clic para elegir una imagen nueva (opcional)
+          </p>
+        </div>
+        <img id="foto-preview" class="foto-preview" style="display:none" alt="">
+      </label>
+      <input type="file" id="foto-input" accept=".jpg,.jpeg,.png,.webp,.gif" style="display:none">
+    </div>
+
+    <div style="display:flex;gap:.75rem;justify-content:flex-end;margin-top:1rem">
+      <a href="index.html" class="btn btn-secondary">Cancelar</a>
+      <button id="btn-guardar" class="btn btn-primary">Guardar cambios</button>
+    </div>
+  `;
+}
+
+// ── TinyMCE ───────────────────────────────────────────────────────
+function initTinyMCE() {
+  tinymce.init({
+    selector: "#descripcion",
+    height: 280,
+    menubar: false,
+    plugins: ["lists", "link", "wordcount"],
+    toolbar: "bold italic underline | bullist numlist | link | removeformat",
+    valid_elements: "p,br,strong,em,u,s,ul,ol,li,a[href|title|target],h1,h2,h3,blockquote,span[style]",
+    content_style: "body { font-family: system-ui, sans-serif; font-size: 15px; }",
+  });
+}
+
+// ── Cargar países y seleccionar los del estudiante ─────────────────
+async function cargarGeo(estudiante) {
+  const selectPais   = document.getElementById("pais");
+  const selectCiudad = document.getElementById("ciudad");
+
+  selectBuscable(selectPais,   "Buscar país…");
+  selectBuscable(selectCiudad, "Buscar ciudad…");
+
+  const paises = await listarPaises();
+  paises.forEach((p) => {
+    const opt = document.createElement("option");
+    opt.value = p.id;
+    opt.textContent = p.nombre;
+    if (p.id === estudiante.pais_id) opt.selected = true;
+    selectPais.appendChild(opt);
+  });
+
+  // Cargar ciudades del país inicial
+  if (estudiante.pais_id) {
+    const ciudades = await listarCiudades(estudiante.pais_id);
+    ciudades.forEach((c) => {
+      const opt = document.createElement("option");
+      opt.value = c.id;
+      opt.textContent = c.nombre;
+      if (c.id === estudiante.ciudad_id) opt.selected = true;
+      selectCiudad.appendChild(opt);
+    });
+    selectCiudad.disabled = false;
+  }
+
+  // Cambio de país
+  selectPais.addEventListener("change", async () => {
+    const paisId = selectPais.value;
+    selectCiudad.innerHTML = '<option value="">— Seleccione ciudad —</option>';
+    selectCiudad.disabled = !paisId;
+    if (!paisId) return;
+    const ciudades = await listarCiudades(paisId);
+    ciudades.forEach((c) => {
+      const opt = document.createElement("option");
+      opt.value = c.id;
+      opt.textContent = c.nombre;
+      selectCiudad.appendChild(opt);
+    });
+    selectCiudad.disabled = false;
+  });
+}
+
+// ── Vista previa foto ─────────────────────────────────────────────
+function bindFotoPreview() {
+  const fotoInput = document.getElementById("foto-input");
+  const preview   = document.getElementById("foto-preview");
+  fotoInput.addEventListener("change", () => {
+    const arch = fotoInput.files[0];
+    if (!arch) { preview.style.display = "none"; return; }
+    preview.src = URL.createObjectURL(arch);
+    preview.style.display = "block";
+    document.getElementById("foto-label").querySelector("p").textContent = arch.name;
+  });
+}
+
+// ── Quitar foto ───────────────────────────────────────────────────
+function bindQuitarFoto() {
+  const btn = document.getElementById("btn-quitar-foto");
+  if (!btn) return;
+  btn.addEventListener("click", async () => {
+    spinner.classList.add("visible");
+    try {
+      await eliminarFoto(id);
+      document.getElementById("foto-actual-container").innerHTML =
+        `<p style="font-size:.85rem;color:var(--color-muted)">Sin foto</p>`;
+      mostrarToast("Foto eliminada correctamente", "success");
+    } catch (err) {
+      mostrarToast(err.message, "error");
+    } finally {
+      spinner.classList.remove("visible");
+    }
+  });
+}
+
+// ── Guardar ───────────────────────────────────────────────────────
+function bindGuardar() {
+  document.getElementById("btn-guardar").addEventListener("click", async () => {
+    alertaEl.innerHTML = "";
+    const nombre      = document.getElementById("nombre").value.trim();
+    const email       = document.getElementById("email").value.trim();
+    const descripcion = tinymce.get("descripcion")?.getContent() ?? "";
+    const paisId      = document.getElementById("pais").value || null;
+    const ciudadId    = document.getElementById("ciudad").value || null;
+    const fotoInput   = document.getElementById("foto-input");
+
+    if (!nombre || !email) {
+      alertaEl.innerHTML = `<div class="alert alert-danger">⚠️ Nombre y email son obligatorios.</div>`;
+      return;
+    }
+
+    spinner.classList.add("visible");
+    try {
+      await actualizarEstudiante(id, {
+        nombre,
+        email,
+        descripcion: descripcion,
+        pais_id:    paisId   || null,
+        ciudad_id:  ciudadId || null,
+      });
+
+      if (fotoInput.files[0]) {
+        await subirFoto(id, fotoInput.files[0]);
+      }
+
+      mostrarToast("Cambios guardados correctamente", "success");
+      setTimeout(() => { window.location.href = `detalle.html?id=${id}`; }, 800);
+    } catch (err) {
+      alertaEl.innerHTML = `<div class="alert alert-danger">⚠️ ${err.message}</div>`;
+      mostrarToast(err.message, "error");
+    } finally {
+      spinner.classList.remove("visible");
+    }
+  });
+}
+
+// ── Inicio ────────────────────────────────────────────────────────
+async function cargar() {
+  spinner.classList.add("visible");
+  try {
+    const estudiante = await obtenerEstudiante(id);
+    document.getElementById("titulo-pagina").textContent = `Editar: ${estudiante.nombre}`;
+    buildForm(estudiante);
+    initTinyMCE();
+    await cargarGeo(estudiante);
+    bindFotoPreview();
+    bindQuitarFoto();
+    bindGuardar();
+  } catch (err) {
+    mostrarToast(err.message, "error");
+    contenedor.innerHTML = `<div class="alert alert-danger">Error: ${err.message}</div>`;
+  } finally {
+    spinner.classList.remove("visible");
+  }
+}
+
+cargar();
+</script>
+</body>
+</html>

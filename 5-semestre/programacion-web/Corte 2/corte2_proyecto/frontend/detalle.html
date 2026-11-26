@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detalle — Estudiante</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="container">
+    <a href="index.html" class="navbar-brand">🎓 Estudiantes</a>
+    <div class="navbar-links">
+      <a href="index.html">Lista</a>
+      <a href="agregar.html">Agregar</a>
+    </div>
+  </div>
+</nav>
+
+<div class="spinner-overlay" id="spinner"><div class="spinner"></div></div>
+
+<main class="container">
+  <div class="page-header">
+    <h1 id="titulo-pagina">Cargando…</h1>
+    <div style="display:flex;gap:.5rem">
+      <a href="index.html" class="btn btn-secondary">← Volver</a>
+      <a id="btn-editar" href="#" class="btn btn-primary">Editar</a>
+    </div>
+  </div>
+
+  <div class="card card-body" id="contenido-detalle">
+    <!-- Se rellena con JS -->
+  </div>
+</main>
+
+<div class="toast-container" id="toasts"></div>
+
+<script type="module">
+import { obtenerEstudiante } from "./js/api.js?v=2";
+import { mostrarToast, renderDescripcion } from "./js/ui.js";
+
+const params    = new URLSearchParams(location.search);
+const id        = params.get("id");
+const spinner   = document.getElementById("spinner");
+const contenido = document.getElementById("contenido-detalle");
+const titulo    = document.getElementById("titulo-pagina");
+const btnEditar = document.getElementById("btn-editar");
+
+async function cargar() {
+  if (!id) { window.location.href = "index.html"; return; }
+  spinner.classList.add("visible");
+  try {
+    const e = await obtenerEstudiante(id);
+    titulo.textContent = e.nombre;
+    btnEditar.href = `editar.html?id=${e.id}`;
+
+    const foto = e.foto
+      ? `<img src="http://localhost:8000/static/${e.foto}" alt="${e.nombre}" class="foto-grande">`
+      : `<div class="foto-placeholder">${e.nombre.split(" ").slice(0, 2).map((p) => p[0]).join("").toUpperCase()}</div>`;
+
+    contenido.innerHTML = `
+      <div class="detalle-grid">
+        <div>
+          ${foto}
+        </div>
+        <div>
+          <div class="info-row">
+            <span class="info-label">ID</span>
+            <span class="info-value"><span class="badge badge-gray">#${e.id}</span></span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Nombre</span>
+            <span class="info-value">${e.nombre}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Email</span>
+            <span class="info-value"><a href="mailto:${e.email}">${e.email}</a></span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">País</span>
+            <span class="info-value">${e.pais_nombre ? `<span class="badge badge-blue">${e.pais_nombre}</span>` : "—"}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Ciudad</span>
+            <span class="info-value">${e.ciudad_nombre ? `<span class="badge badge-green">${e.ciudad_nombre}</span>` : "—"}</span>
+          </div>
+          <div class="info-row" style="flex-direction:column;align-items:flex-start;gap:.5rem">
+            <span class="info-label">Descripción</span>
+            ${renderDescripcion(e.descripcion)}
+          </div>
+        </div>
+      </div>
+    `;
+  } catch (err) {
+    mostrarToast(err.message, "error");
+    contenido.innerHTML = `<div class="alert alert-danger">No se pudo cargar el estudiante: ${err.message}</div>`;
+  } finally {
+    spinner.classList.remove("visible");
+  }
+}
+
+cargar();
+</script>
+</body>
+</html>

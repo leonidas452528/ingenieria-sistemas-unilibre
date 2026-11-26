@@ -1,0 +1,45 @@
+﻿EXAMEN G4 · PC WINDOWS COMO SERVIDOR
+====================================
+
+QUÉ COPIAR AL PC WINDOWS (en una USB): esta carpeta completa "windows_servidor".
+No hay que instalar nada: usa PowerShell, que ya viene con Windows 10/11.
+
+PLAN RECOMENDADO (2 equipos)
+----------------------------
+- PC Windows  = SERVIDOR DNS  -> cable en SW2-3 puerto Fa0/1 (VLAN 350)
+                IP 172.16.4.2 / 255.255.255.128, gateway 172.16.4.1, DNS 172.16.4.2
+- Laptop      = PC de pruebas (panel_g4.py) y, para la prueba de HTTP, SERVIDOR HTTP
+                -> cable en SW0-1 puerto Gi1/0/1 (VLAN 310), perfil SRV-HTTP
+
+PASOS EN EL WINDOWS
+-------------------
+1. Copiar la carpeta "windows_servidor" (por ejemplo, al Escritorio).
+2. Conectar el cable de red al SW2-3, puerto Fa0/1.
+3. Doble clic en FIREWALL_ABRIR.bat (pide permisos de administrador solo: aceptar).
+   Abre: ping, DNS (53) y HTTP (80). Sin esto Windows no responde ni al ping.
+4. Doble clic en 1_SERVIDOR_DNS.bat (también pide permisos).
+   - Detecta solo el adaptador cableado, pone la IP fija y arranca el DNS.
+   - Debe mostrar el adaptador, la IP 172.16.4.2, respuesta del gateway 172.16.4.1 y
+     "DNS escuchando en UDP 53". Dejar esa ventana abierta.
+   - Si eligió mal el adaptador: editar el .bat, quitar el REM de  REM set "NIC=Ethernet"
+     y poner el nombre real (verlo con:  netsh interface show interface).
+5. Al terminar: 3_DESHACER.bat (vuelve a DHCP) y FIREWALL_CERRAR.bat (quita las reglas).
+
+SI DICE "Solo se permite un uso de cada dirección de socket": otro programa usa el puerto 53
+(el proxy DNS de Hyper-V/WSL). El script ya escucha solo en 172.16.4.2 y, si hace falta, detiene
+temporalmente el servicio SharedAccess; 3_DESHACER.bat lo vuelve a iniciar.
+
+PRUEBAS
+-------
+Desde la laptop (cualquier perfil del panel):  nslookup www.industria.local  ->  172.16.4.130
+Prueba de HTTP por nombre:
+  Laptop:  cable a SW0-1 Gi1/0/1, en el panel activar SRV-HTTP y en una terminal:
+           sudo python3 ~/redes_g4/windows_servidor/servidor_g4.py http
+  Windows: abrir el navegador en  http://www.industria.local   (se ve la página del Grupo G4)
+  Laptop:  curl http://www.industria.local  (resuelve con el DNS del Windows y llega a sí misma)
+
+OTRAS OPCIONES
+--------------
+- 2_SERVIDOR_HTTP.bat: el Windows hace de servidor HTTP (cable en SW0-1 Gi1/0/1).
+- Respaldo si PowerShell falla: con Python instalado,  python servidor_g4.py dns 53 80 172.16.4.2
+- 3_DESHACER.bat: vuelve el adaptador a DHCP · FIREWALL_CERRAR.bat: quita las reglas del firewall.

@@ -1,0 +1,331 @@
+! SW2-3 — gestión 172.16.5.29
+! ===== 1) BOOT por consola =====
+hostname SW2-3
+no ip domain-lookup
+enable secret cisco
+username cisco privilege 15 secret cisco
+line con 0
+ logging synchronous
+ exec-timeout 0 0
+line vty 0 4
+ login local
+ transport input telnet
+ exec-timeout 30 0
+exit
+no vlan 310,320,330,340
+default interface range FastEthernet0/1 - 23
+default interface range GigabitEthernet0/1 - 2
+vlan 360
+ name R7
+exit
+vlan 370
+ name R8
+exit
+vlan 350
+ name R6
+exit
+vlan 380
+ name R9
+exit
+interface FastEthernet0/1
+ description SRV-DNS
+ switchport mode access
+ switchport access vlan 350
+ spanning-tree portfast
+ no shutdown
+exit
+interface FastEthernet0/2
+ description PC-R6
+ switchport mode access
+ switchport access vlan 350
+ spanning-tree portfast
+ no shutdown
+exit
+interface FastEthernet0/3
+ description PC VLAN 350
+ switchport mode access
+ switchport access vlan 350
+ spanning-tree portfast
+ no shutdown
+exit
+interface FastEthernet0/4
+ description PC VLAN 350
+ switchport mode access
+ switchport access vlan 350
+ spanning-tree portfast
+ no shutdown
+exit
+interface FastEthernet0/5
+ description PC-R7
+ switchport mode access
+ switchport access vlan 360
+ spanning-tree portfast
+ no shutdown
+exit
+interface FastEthernet0/6
+ description PC VLAN 360
+ switchport mode access
+ switchport access vlan 360
+ spanning-tree portfast
+ no shutdown
+exit
+interface FastEthernet0/7
+ description PC VLAN 360
+ switchport mode access
+ switchport access vlan 360
+ spanning-tree portfast
+ no shutdown
+exit
+interface FastEthernet0/8
+ description PC VLAN 360
+ switchport mode access
+ switchport access vlan 360
+ spanning-tree portfast
+ no shutdown
+exit
+interface FastEthernet0/13
+ description PC-R8
+ switchport mode access
+ switchport access vlan 370
+ spanning-tree portfast
+ no shutdown
+exit
+interface FastEthernet0/14
+ description PC VLAN 370
+ switchport mode access
+ switchport access vlan 370
+ spanning-tree portfast
+ no shutdown
+exit
+interface FastEthernet0/15
+ description PC VLAN 370
+ switchport mode access
+ switchport access vlan 370
+ spanning-tree portfast
+ no shutdown
+exit
+interface FastEthernet0/16
+ description PC VLAN 370
+ switchport mode access
+ switchport access vlan 370
+ spanning-tree portfast
+ no shutdown
+exit
+interface FastEthernet0/17
+ description PC-R9
+ switchport mode access
+ switchport access vlan 380
+ spanning-tree portfast
+ no shutdown
+exit
+interface FastEthernet0/18
+ description PC VLAN 380
+ switchport mode access
+ switchport access vlan 380
+ spanning-tree portfast
+ no shutdown
+exit
+interface FastEthernet0/19
+ description PC VLAN 380
+ switchport mode access
+ switchport access vlan 380
+ spanning-tree portfast
+ no shutdown
+exit
+interface FastEthernet0/20
+ description PC VLAN 380
+ switchport mode access
+ switchport access vlan 380
+ spanning-tree portfast
+ no shutdown
+exit
+interface FastEthernet0/12
+ description TRUNK Router2 Fa0/0
+ switchport mode trunk
+ switchport trunk allowed vlan 350,360
+ switchport nonegotiate
+ no shutdown
+exit
+interface FastEthernet0/24
+ description TRUNK Router3 Fa0/0
+ switchport mode trunk
+ switchport trunk allowed vlan 370,380
+ switchport nonegotiate
+ no shutdown
+exit
+interface Vlan380
+ description Gestion (no es gateway de usuarios)
+ ip address 172.16.5.29 255.255.255.224
+ no shutdown
+exit
+interface Vlan1
+ no ip address
+ shutdown
+exit
+ip default-gateway 172.16.5.1
+! ===== 2) COMPLETA (incluye el boot) =====
+hostname SW2-3
+no ip domain-lookup
+enable secret cisco
+username cisco privilege 15 secret cisco
+line con 0
+ logging synchronous
+ exec-timeout 0 0
+line vty 0 4
+ login local
+ transport input telnet
+ exec-timeout 30 0
+exit
+no vlan 310,320,330,340
+default interface range FastEthernet0/1 - 23
+default interface range GigabitEthernet0/1 - 2
+vlan 360
+ name R7
+exit
+vlan 370
+ name R8
+exit
+vlan 350
+ name R6
+exit
+vlan 380
+ name R9
+exit
+interface FastEthernet0/1
+ description SRV-DNS
+ switchport mode access
+ switchport access vlan 350
+ spanning-tree portfast
+ no shutdown
+exit
+interface FastEthernet0/2
+ description PC-R6
+ switchport mode access
+ switchport access vlan 350
+ spanning-tree portfast
+ no shutdown
+exit
+interface FastEthernet0/3
+ description PC VLAN 350
+ switchport mode access
+ switchport access vlan 350
+ spanning-tree portfast
+ no shutdown
+exit
+interface FastEthernet0/4
+ description PC VLAN 350
+ switchport mode access
+ switchport access vlan 350
+ spanning-tree portfast
+ no shutdown
+exit
+interface FastEthernet0/5
+ description PC-R7
+ switchport mode access
+ switchport access vlan 360
+ spanning-tree portfast
+ no shutdown
+exit
+interface FastEthernet0/6
+ description PC VLAN 360
+ switchport mode access
+ switchport access vlan 360
+ spanning-tree portfast
+ no shutdown
+exit
+interface FastEthernet0/7
+ description PC VLAN 360
+ switchport mode access
+ switchport access vlan 360
+ spanning-tree portfast
+ no shutdown
+exit
+interface FastEthernet0/8
+ description PC VLAN 360
+ switchport mode access
+ switchport access vlan 360
+ spanning-tree portfast
+ no shutdown
+exit
+interface FastEthernet0/13
+ description PC-R8
+ switchport mode access
+ switchport access vlan 370
+ spanning-tree portfast
+ no shutdown
+exit
+interface FastEthernet0/14
+ description PC VLAN 370
+ switchport mode access
+ switchport access vlan 370
+ spanning-tree portfast
+ no shutdown
+exit
+interface FastEthernet0/15
+ description PC VLAN 370
+ switchport mode access
+ switchport access vlan 370
+ spanning-tree portfast
+ no shutdown
+exit
+interface FastEthernet0/16
+ description PC VLAN 370
+ switchport mode access
+ switchport access vlan 370
+ spanning-tree portfast
+ no shutdown
+exit
+interface FastEthernet0/17
+ description PC-R9
+ switchport mode access
+ switchport access vlan 380
+ spanning-tree portfast
+ no shutdown
+exit
+interface FastEthernet0/18
+ description PC VLAN 380
+ switchport mode access
+ switchport access vlan 380
+ spanning-tree portfast
+ no shutdown
+exit
+interface FastEthernet0/19
+ description PC VLAN 380
+ switchport mode access
+ switchport access vlan 380
+ spanning-tree portfast
+ no shutdown
+exit
+interface FastEthernet0/20
+ description PC VLAN 380
+ switchport mode access
+ switchport access vlan 380
+ spanning-tree portfast
+ no shutdown
+exit
+interface FastEthernet0/12
+ description TRUNK Router2 Fa0/0
+ switchport mode trunk
+ switchport trunk allowed vlan 350,360
+ switchport nonegotiate
+ no shutdown
+exit
+interface FastEthernet0/24
+ description TRUNK Router3 Fa0/0
+ switchport mode trunk
+ switchport trunk allowed vlan 370,380
+ switchport nonegotiate
+ no shutdown
+exit
+interface Vlan380
+ description Gestion (no es gateway de usuarios)
+ ip address 172.16.5.29 255.255.255.224
+ no shutdown
+exit
+interface Vlan1
+ no ip address
+ shutdown
+exit
+ip default-gateway 172.16.5.1
+end
+write memory

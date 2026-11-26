@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Estudiantes — CRUD FastAPI</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <div class="container">
+    <a href="index.html" class="navbar-brand">🎓 Estudiantes</a>
+    <div class="navbar-links">
+      <a href="index.html" class="active">Lista</a>
+      <a href="agregar.html">Agregar</a>
+    </div>
+  </div>
+</nav>
+
+<!-- Spinner global -->
+<div class="spinner-overlay" id="spinner"><div class="spinner"></div></div>
+
+<main class="container">
+  <div class="page-header">
+    <h1>Listado de estudiantes</h1>
+    <a href="agregar.html" class="btn btn-primary">+ Agregar estudiante</a>
+  </div>
+
+  <!-- Tabla -->
+  <div class="card">
+    <div class="table-toolbar">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="buscador" class="form-control" placeholder="Buscar por nombre o email…">
+      </div>
+      <div style="display:flex;align-items:center;gap:.75rem;">
+        <label for="porPagina" style="font-size:.85rem;color:var(--color-muted);">Mostrar:</label>
+        <select id="porPagina" class="form-control" style="width:auto">
+          <option value="5">5</option>
+          <option value="10" selected>10</option>
+          <option value="25">25</option>
+          <option value="50">50</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="table-wrapper">
+      <table id="tabla">
+        <thead>
+          <tr>
+            <th class="sortable" data-col="id">ID <span class="sort-icon">↕</span></th>
+            <th class="sortable" data-col="nombre">Nombre <span class="sort-icon">↕</span></th>
+            <th class="sortable" data-col="email">Email <span class="sort-icon">↕</span></th>
+            <th>País / Ciudad</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="cuerpo-tabla"></tbody>
+      </table>
+    </div>
+
+    <!-- Paginación -->
+    <div class="pagination" id="paginacion"></div>
+  </div>
+</main>
+
+<!-- Modal confirmación eliminar -->
+<div id="modal-eliminar" class="modal-overlay">
+  <div class="modal">
+    <h3>¿Eliminar estudiante?</h3>
+    <p>Esta acción no se puede deshacer. El registro será eliminado permanentemente.</p>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" id="btn-cancelar">Cancelar</button>
+      <button class="btn btn-danger"    id="btn-confirmar-eliminar">Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container" id="toasts"></div>
+
+<script type="module">
+import { listarEstudiantes, eliminarEstudiante } from "./js/api.js?v=2";
+import { renderPaginacion } from "./js/paginacion.js";
+import { mostrarToast, renderAvatar } from "./js/ui.js";
+
+// ── Estado ────────────────────────────────────────────────────────
+let estado = {
+  pagina: 1,
+  porPagina: 10,
+  busqueda: "",
+  orden: "id",
+  direccion: "ASC",
+};
+let idAEliminar = null;
+
+// ── Elementos DOM ─────────────────────────────────────────────────
+const cuerpo      = document.getElementById("cuerpo-tabla");
+const paginacion  = document.getElementById("paginacion");
+const buscador    = document.getElementById("buscador");
+const selectPP    = document.getElementById("porPagina");
+const spinner     = document.getElementById("spinner");
+const modal       = document.getElementById("modal-eliminar");
+
+// ── Carga de datos ────────────────────────────────────────────────
+async function cargar() {
+  spinner.classList.add("visible");
+  try {
+    const datos = await listarEstudiantes({
+      pagina:     estado.pagina,
+      porPagina:  estado.porPagina,
+      busqueda:   estado.busqueda,
+      orden:      estado.orden,
+      direccion:  estado.direccion,
+    });
+    renderTabla(datos.datos);
+    renderPaginacion(paginacion, {
+      total:        datos.total,
+      pagina:       datos.pagina,
+      porPagina:    datos.por_pagina,
+      totalPaginas: datos.total_paginas,
+      onChange:     (p) => { estado.pagina = p; cargar(); },
+    });
+    actualizarIconosOrden();
+  } catch (err) {
+    mostrarToast(err.message, "error");
+  } finally {
+    spinner.classList.remove("visible");
+  }
+}
+
+function renderTabla(estudiantes) {
+  if (!estudiantes.length) {
+    cuerpo.innerHTML = `
+      <tr><td colspan="5">
+        <div class="empty-state">
+          <div style="font-size:2rem">🎓</div>
+          <p>No se encontraron estudiantes.</p>
+        </div>
+      </td></tr>`;
+    return;
+  }
+
+  cuerpo.innerHTML = estudiantes.map((e) => `
+    <tr>
+      <td><span class="badge badge-gray">#${e.id}</span></td>
+      <td>
+        <div class="student-cell">
+          ${renderAvatar(e.nombre, e.foto)}
+          <div>
+            <div style="font-weight:500">${e.nombre}</div>
+          </div>
+        </div>
+      </td>
+      <td style="color:var(--color-muted)">${e.email}</td>
+      <td>
+        ${e.pais_nombre  ? `<span class="badge badge-blue">${e.pais_nombre}</span>` : ""}
+        ${e.ciudad_nombre ? `<span class="badge badge-green">${e.ciudad_nombre}</span>` : ""}
+      </td>
+      <td>
+        <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+          <a href="detalle.html?id=${e.id}" class="btn btn-secondary btn-sm">Ver</a>
+          <a href="editar.html?id=${e.id}"  class="btn btn-primary btn-sm">Editar</a>
+          <button class="btn btn-danger btn-sm" data-id="${e.id}" data-nombre="${e.nombre}">
+            Eliminar
+          </button>
+        </div>
+      </td>
+    </tr>
+  `).join("");
+}
+
+// ── Ordenamiento ──────────────────────────────────────────────────
+document.querySelectorAll("th.sortable").forEach((th) => {
+  th.addEventListener("click", () => {
+    const col = th.dataset.col;
+    if (estado.orden === col) {
+      estado.direccion = estado.direccion === "ASC" ? "DESC" : "ASC";
+    } else {
+      estado.orden = col;
+      estado.direccion = "ASC";
+    }
+    estado.pagina = 1;
+    cargar();
+  });
+});
+
+function actualizarIconosOrden() {
+  document.querySelectorAll("th.sortable").forEach((th) => {
+    const icon = th.querySelector(".sort-icon");
+    if (th.dataset.col === estado.orden) {
+      icon.textContent = estado.direccion === "ASC" ? "↑" : "↓";
+      th.classList.add("sorted");
+    } else {
+      icon.textContent = "↕";
+      th.classList.remove("sorted");
+    }
+  });
+}
+
+// ── Búsqueda (debounce) ───────────────────────────────────────────
+let timer;
+buscador.addEventListener("input", () => {
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    estado.busqueda = buscador.value.trim();
+    estado.pagina = 1;
+    cargar();
+  }, 400);
+});
+
+// ── Registros por página ──────────────────────────────────────────
+selectPP.addEventListener("change", () => {
+  estado.porPagina = +selectPP.value;
+  estado.pagina = 1;
+  cargar();
+});
+
+// ── Eliminar ──────────────────────────────────────────────────────
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-id]");
+  if (!btn) return;
+  idAEliminar = btn.dataset.id;
+  modal.classList.add("open");
+});
+
+document.getElementById("btn-cancelar").addEventListener("click", () => {
+  modal.classList.remove("open");
+  idAEliminar = null;
+});
+
+document.getElementById("btn-confirmar-eliminar").addEventListener("click", async () => {
+  modal.classList.remove("open");
+  if (!idAEliminar) return;
+  try {
+    await eliminarEstudiante(idAEliminar);
+    mostrarToast("Estudiante eliminado correctamente", "success");
+    if (estado.pagina > 1) estado.pagina--;
+    cargar();
+  } catch (err) {
+    mostrarToast(err.message, "error");
+  } finally {
+    idAEliminar = null;
+  }
+});
+
+// ── Inicio ────────────────────────────────────────────────────────
+cargar();
+</script>
+</body>
+</html>

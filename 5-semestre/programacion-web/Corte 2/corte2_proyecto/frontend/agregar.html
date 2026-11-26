@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agregar estudiante</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <!-- TinyMCE — reemplaza Trumbowyg -->
+  <script src="https://cdn.jsdelivr.net/npm/tinymce@7/tinymce.min.js" referrerpolicy="origin"></script>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="container">
+    <a href="index.html" class="navbar-brand">🎓 Estudiantes</a>
+    <div class="navbar-links">
+      <a href="index.html">Lista</a>
+      <a href="agregar.html" class="active">Agregar</a>
+    </div>
+  </div>
+</nav>
+
+<div class="spinner-overlay" id="spinner"><div class="spinner"></div></div>
+
+<main class="container">
+  <div class="page-header">
+    <h1>Agregar estudiante</h1>
+    <a href="index.html" class="btn btn-secondary">← Volver</a>
+  </div>
+
+  <div id="alerta"></div>
+
+  <div class="card card-body">
+    <div id="form-container">
+      <!-- Nombre -->
+      <div class="form-group">
+        <label class="form-label" for="nombre">Nombre completo *</label>
+        <input type="text" id="nombre" class="form-control" placeholder="Ej: Ana García" required>
+      </div>
+
+      <!-- Email -->
+      <div class="form-group">
+        <label class="form-label" for="email">Email *</label>
+        <input type="email" id="email" class="form-control" placeholder="correo@dominio.com" required>
+      </div>
+
+      <!-- País / Ciudad (cascada) -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+        <div class="form-group">
+          <label class="form-label" for="pais">País</label>
+          <div class="select-wrapper">
+            <select id="pais" class="form-control">
+              <option value="">— Seleccione un país —</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ciudad">Ciudad</label>
+          <div class="select-wrapper">
+            <select id="ciudad" class="form-control" disabled>
+              <option value="">— Primero elija un país —</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Descripción (TinyMCE) -->
+      <div class="form-group">
+        <label class="form-label">Descripción</label>
+        <textarea id="descripcion"></textarea>
+      </div>
+
+      <!-- Foto -->
+      <div class="form-group">
+        <label class="form-label">Foto (opcional)</label>
+        <label class="foto-upload-area" for="foto-input">
+          <div id="foto-label">
+            <span style="font-size:1.5rem">📷</span>
+            <p style="font-size:.85rem;color:var(--color-muted);margin-top:.4rem">
+              Haz clic para elegir una imagen (JPG, PNG, WEBP · max 5 MB)
+            </p>
+          </div>
+          <img id="foto-preview" class="foto-preview" style="display:none" alt="">
+        </label>
+        <input type="file" id="foto-input" accept=".jpg,.jpeg,.png,.webp,.gif" style="display:none">
+      </div>
+
+      <div style="display:flex;gap:.75rem;justify-content:flex-end;margin-top:1rem">
+        <a href="index.html" class="btn btn-secondary">Cancelar</a>
+        <button id="btn-guardar" class="btn btn-primary">Guardar estudiante</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="toast-container" id="toasts"></div>
+
+<script type="module">
+import { crearEstudiante, subirFoto, listarPaises, listarCiudades } from "./js/api.js?v=2";
+import { mostrarToast } from "./js/ui.js";
+import { selectBuscable } from "./js/select.js";
+
+const spinner   = document.getElementById("spinner");
+const alertaEl  = document.getElementById("alerta");
+const fotoInput = document.getElementById("foto-input");
+const preview   = document.getElementById("foto-preview");
+
+// ── TinyMCE ────────────────────────────────────────────────────────
+tinymce.init({
+  selector: "#descripcion",
+  height: 280,
+  menubar: false,
+  plugins: ["lists", "link", "wordcount"],
+  toolbar: "bold italic underline | bullist numlist | link | removeformat",
+  valid_elements: "p,br,strong,em,u,s,ul,ol,li,a[href|title|target],h1,h2,h3,blockquote,span[style]",
+  content_style: "body { font-family: system-ui, sans-serif; font-size: 15px; }",
+});
+
+// ── Select de países con búsqueda ──────────────────────────────────
+const selectPais   = document.getElementById("pais");
+const selectCiudad = document.getElementById("ciudad");
+
+selectBuscable(selectPais,   "Buscar país…");
+selectBuscable(selectCiudad, "Buscar ciudad…");
+
+async function cargarPaises() {
+  const paises = await listarPaises();
+  paises.forEach((p) => {
+    const opt = document.createElement("option");
+    opt.value = p.id;
+    opt.textContent = p.nombre;
+    selectPais.appendChild(opt);
+  });
+}
+
+selectPais.addEventListener("change", async () => {
+  const paisId = selectPais.value;
+  selectCiudad.innerHTML = '<option value="">— Seleccione ciudad —</option>';
+  selectCiudad.disabled = !paisId;
+  if (!paisId) return;
+  const ciudades = await listarCiudades(paisId);
+  ciudades.forEach((c) => {
+    const opt = document.createElement("option");
+    opt.value = c.id;
+    opt.textContent = c.nombre;
+    selectCiudad.appendChild(opt);
+  });
+  selectCiudad.disabled = false;
+});
+
+// ── Vista previa de foto ──────────────────────────────────────────
+fotoInput.addEventListener("change", () => {
+  const archivo = fotoInput.files[0];
+  if (!archivo) { preview.style.display = "none"; return; }
+  const url = URL.createObjectURL(archivo);
+  preview.src = url;
+  preview.style.display = "block";
+  document.getElementById("foto-label").querySelector("p").textContent = archivo.name;
+});
+
+// ── Guardar ───────────────────────────────────────────────────────
+document.getElementById("btn-guardar").addEventListener("click", async () => {
+  alertaEl.innerHTML = "";
+  const nombre   = document.getElementById("nombre").value.trim();
+  const email    = document.getElementById("email").value.trim();
+  const descripcion = tinymce.get("descripcion").getContent();
+  const paisId   = selectPais.value || null;
+  const ciudadId = selectCiudad.value || null;
+
+  if (!nombre || !email) {
+    alertaEl.innerHTML = `<div class="alert alert-danger">⚠️ Nombre y email son obligatorios.</div>`;
+    return;
+  }
+
+  spinner.classList.add("visible");
+  try {
+    const nuevo = await crearEstudiante({
+      nombre,
+      email,
+      descripcion: descripcion || null,
+      pais_id:    paisId   || null,
+      ciudad_id:  ciudadId || null,
+    });
+
+    // Si hay foto, subirla
+    if (fotoInput.files[0]) {
+      await subirFoto(nuevo.id, fotoInput.files[0]);
+    }
+
+    mostrarToast("Estudiante creado correctamente", "success");
+    setTimeout(() => { window.location.href = `detalle.html?id=${nuevo.id}`; }, 800);
+  } catch (err) {
+    alertaEl.innerHTML = `<div class="alert alert-danger">⚠️ ${err.message}</div>`;
+    mostrarToast(err.message, "error");
+  } finally {
+    spinner.classList.remove("visible");
+  }
+});
+
+// ── Inicio ────────────────────────────────────────────────────────
+cargarPaises();
+</script>
+</body>
+</html>

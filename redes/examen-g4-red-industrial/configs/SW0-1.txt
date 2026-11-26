@@ -1,0 +1,359 @@
+! SW0-1 — gestión 172.16.4.194
+! ===== 1) BOOT por consola =====
+hostname SW0-1
+no ip domain-lookup
+enable secret cisco
+username cisco privilege 15 secret cisco
+line con 0
+ logging synchronous
+ exec-timeout 0 0
+line vty 0 4
+ login local
+ transport input telnet
+ exec-timeout 30 0
+exit
+no vlan 350,360,370,380
+default interface range GigabitEthernet1/0/1 - 47
+vlan 320
+ name R2
+exit
+vlan 330
+ name R3
+exit
+vlan 310
+ name R1
+exit
+vlan 340
+ name R4
+exit
+interface GigabitEthernet1/0/1
+ description SRV-HTTP
+ switchport mode access
+ switchport access vlan 310
+ spanning-tree portfast
+ no shutdown
+exit
+interface GigabitEthernet1/0/2
+ description PC-R1
+ switchport mode access
+ switchport access vlan 310
+ spanning-tree portfast
+ no shutdown
+exit
+interface GigabitEthernet1/0/3
+ description PC VLAN 310
+ switchport mode access
+ switchport access vlan 310
+ spanning-tree portfast
+ no shutdown
+exit
+interface GigabitEthernet1/0/4
+ description PC VLAN 310
+ switchport mode access
+ switchport access vlan 310
+ spanning-tree portfast
+ no shutdown
+exit
+interface GigabitEthernet1/0/5
+ description PC-R2
+ switchport mode access
+ switchport access vlan 320
+ spanning-tree portfast
+ no shutdown
+exit
+interface GigabitEthernet1/0/6
+ description PC VLAN 320
+ switchport mode access
+ switchport access vlan 320
+ spanning-tree portfast
+ no shutdown
+exit
+interface GigabitEthernet1/0/7
+ description PC VLAN 320
+ switchport mode access
+ switchport access vlan 320
+ spanning-tree portfast
+ no shutdown
+exit
+interface GigabitEthernet1/0/8
+ description PC VLAN 320
+ switchport mode access
+ switchport access vlan 320
+ spanning-tree portfast
+ no shutdown
+exit
+interface GigabitEthernet1/0/25
+ description PC-R3
+ switchport mode access
+ switchport access vlan 330
+ spanning-tree portfast
+ no shutdown
+exit
+interface GigabitEthernet1/0/26
+ description PC VLAN 330
+ switchport mode access
+ switchport access vlan 330
+ spanning-tree portfast
+ no shutdown
+exit
+interface GigabitEthernet1/0/27
+ description PC VLAN 330
+ switchport mode access
+ switchport access vlan 330
+ spanning-tree portfast
+ no shutdown
+exit
+interface GigabitEthernet1/0/28
+ description PC VLAN 330
+ switchport mode access
+ switchport access vlan 330
+ spanning-tree portfast
+ no shutdown
+exit
+interface GigabitEthernet1/0/29
+ description PC-R4
+ switchport mode access
+ switchport access vlan 340
+ spanning-tree portfast
+ no shutdown
+exit
+interface GigabitEthernet1/0/30
+ description PC VLAN 340
+ switchport mode access
+ switchport access vlan 340
+ spanning-tree portfast
+ no shutdown
+exit
+interface GigabitEthernet1/0/31
+ description PC VLAN 340
+ switchport mode access
+ switchport access vlan 340
+ spanning-tree portfast
+ no shutdown
+exit
+interface GigabitEthernet1/0/32
+ description PC VLAN 340
+ switchport mode access
+ switchport access vlan 340
+ spanning-tree portfast
+ no shutdown
+exit
+interface GigabitEthernet1/0/24
+ description TRUNK Router0 Fa0/0
+ switchport mode trunk
+ switchport trunk allowed vlan 310,320
+ switchport nonegotiate
+ no shutdown
+exit
+interface GigabitEthernet1/0/48
+ description TRUNK Router1 Fa0/0
+ switchport mode trunk
+ switchport trunk allowed vlan 330,340
+ switchport nonegotiate
+ no shutdown
+exit
+interface Vlan340
+ description Gestion (no es gateway de usuarios)
+ ip address 172.16.4.194 255.255.255.192
+ no shutdown
+exit
+interface Vlan310
+ description SVI agregada por el docente (no es gateway)
+ ip address 172.16.4.189 255.255.255.192
+ no shutdown
+exit
+interface Vlan320
+ description SVI agregada por el docente (no es gateway)
+ ip address 172.16.0.3 255.255.254.0
+ no shutdown
+exit
+interface Vlan330
+ description SVI agregada por el docente (no es gateway)
+ ip address 172.16.3.2 255.255.255.128
+ no shutdown
+exit
+interface Vlan1
+ no ip address
+ shutdown
+exit
+ip default-gateway 172.16.4.193
+! ===== 2) COMPLETA (incluye el boot) =====
+hostname SW0-1
+no ip domain-lookup
+enable secret cisco
+username cisco privilege 15 secret cisco
+line con 0
+ logging synchronous
+ exec-timeout 0 0
+line vty 0 4
+ login local
+ transport input telnet
+ exec-timeout 30 0
+exit
+no vlan 350,360,370,380
+default interface range GigabitEthernet1/0/1 - 47
+vlan 320
+ name R2
+exit
+vlan 330
+ name R3
+exit
+vlan 310
+ name R1
+exit
+vlan 340
+ name R4
+exit
+interface GigabitEthernet1/0/1
+ description SRV-HTTP
+ switchport mode access
+ switchport access vlan 310
+ spanning-tree portfast
+ no shutdown
+exit
+interface GigabitEthernet1/0/2
+ description PC-R1
+ switchport mode access
+ switchport access vlan 310
+ spanning-tree portfast
+ no shutdown
+exit
+interface GigabitEthernet1/0/3
+ description PC VLAN 310
+ switchport mode access
+ switchport access vlan 310
+ spanning-tree portfast
+ no shutdown
+exit
+interface GigabitEthernet1/0/4
+ description PC VLAN 310
+ switchport mode access
+ switchport access vlan 310
+ spanning-tree portfast
+ no shutdown
+exit
+interface GigabitEthernet1/0/5
+ description PC-R2
+ switchport mode access
+ switchport access vlan 320
+ spanning-tree portfast
+ no shutdown
+exit
+interface GigabitEthernet1/0/6
+ description PC VLAN 320
+ switchport mode access
+ switchport access vlan 320
+ spanning-tree portfast
+ no shutdown
+exit
+interface GigabitEthernet1/0/7
+ description PC VLAN 320
+ switchport mode access
+ switchport access vlan 320
+ spanning-tree portfast
+ no shutdown
+exit
+interface GigabitEthernet1/0/8
+ description PC VLAN 320
+ switchport mode access
+ switchport access vlan 320
+ spanning-tree portfast
+ no shutdown
+exit
+interface GigabitEthernet1/0/25
+ description PC-R3
+ switchport mode access
+ switchport access vlan 330
+ spanning-tree portfast
+ no shutdown
+exit
+interface GigabitEthernet1/0/26
+ description PC VLAN 330
+ switchport mode access
+ switchport access vlan 330
+ spanning-tree portfast
+ no shutdown
+exit
+interface GigabitEthernet1/0/27
+ description PC VLAN 330
+ switchport mode access
+ switchport access vlan 330
+ spanning-tree portfast
+ no shutdown
+exit
+interface GigabitEthernet1/0/28
+ description PC VLAN 330
+ switchport mode access
+ switchport access vlan 330
+ spanning-tree portfast
+ no shutdown
+exit
+interface GigabitEthernet1/0/29
+ description PC-R4
+ switchport mode access
+ switchport access vlan 340
+ spanning-tree portfast
+ no shutdown
+exit
+interface GigabitEthernet1/0/30
+ description PC VLAN 340
+ switchport mode access
+ switchport access vlan 340
+ spanning-tree portfast
+ no shutdown
+exit
+interface GigabitEthernet1/0/31
+ description PC VLAN 340
+ switchport mode access
+ switchport access vlan 340
+ spanning-tree portfast
+ no shutdown
+exit
+interface GigabitEthernet1/0/32
+ description PC VLAN 340
+ switchport mode access
+ switchport access vlan 340
+ spanning-tree portfast
+ no shutdown
+exit
+interface GigabitEthernet1/0/24
+ description TRUNK Router0 Fa0/0
+ switchport mode trunk
+ switchport trunk allowed vlan 310,320
+ switchport nonegotiate
+ no shutdown
+exit
+interface GigabitEthernet1/0/48
+ description TRUNK Router1 Fa0/0
+ switchport mode trunk
+ switchport trunk allowed vlan 330,340
+ switchport nonegotiate
+ no shutdown
+exit
+interface Vlan340
+ description Gestion (no es gateway de usuarios)
+ ip address 172.16.4.194 255.255.255.192
+ no shutdown
+exit
+interface Vlan310
+ description SVI agregada por el docente (no es gateway)
+ ip address 172.16.4.189 255.255.255.192
+ no shutdown
+exit
+interface Vlan320
+ description SVI agregada por el docente (no es gateway)
+ ip address 172.16.0.3 255.255.254.0
+ no shutdown
+exit
+interface Vlan330
+ description SVI agregada por el docente (no es gateway)
+ ip address 172.16.3.2 255.255.255.128
+ no shutdown
+exit
+interface Vlan1
+ no ip address
+ shutdown
+exit
+ip default-gateway 172.16.4.193
+end
+write memory

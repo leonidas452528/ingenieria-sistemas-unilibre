@@ -1,0 +1,59 @@
+! Router1 — gestión 172.16.5.34
+! ===== 1) BOOT por consola =====
+hostname Router1
+no ip domain-lookup
+enable secret cisco
+username cisco privilege 15 secret cisco
+line con 0
+ logging synchronous
+ exec-timeout 0 0
+line vty 0 4
+ login local
+ transport input telnet
+ exec-timeout 30 0
+exit
+interface FastEthernet0/1
+ description TRANSITO R5 (Cluster1)
+ ip address 172.16.5.34 255.255.255.248
+ no shutdown
+exit
+! ===== 2) COMPLETA (incluye el boot) =====
+hostname Router1
+no ip domain-lookup
+enable secret cisco
+username cisco privilege 15 secret cisco
+line con 0
+ logging synchronous
+ exec-timeout 0 0
+line vty 0 4
+ login local
+ transport input telnet
+ exec-timeout 30 0
+exit
+interface FastEthernet0/1
+ description TRANSITO R5 (Cluster1)
+ ip address 172.16.5.34 255.255.255.248
+ no shutdown
+exit
+interface FastEthernet0/0
+ description TRUNK 802.1Q a Switch1
+ no shutdown
+exit
+interface FastEthernet0/0.330
+ description R3 VLAN 330
+ encapsulation dot1Q 330
+ ip address 172.16.3.1 255.255.255.128
+exit
+interface FastEthernet0/0.340
+ description R4 VLAN 340
+ encapsulation dot1Q 340
+ ip address 172.16.4.193 255.255.255.192
+exit
+ip route 172.16.0.0 255.255.254.0 172.16.5.33
+ip route 172.16.2.0 255.255.255.0 172.16.5.35
+ip route 172.16.3.128 255.255.255.128 172.16.5.36
+ip route 172.16.4.0 255.255.255.128 172.16.5.35
+ip route 172.16.4.128 255.255.255.192 172.16.5.33
+ip route 172.16.5.0 255.255.255.224 172.16.5.36
+end
+write memory

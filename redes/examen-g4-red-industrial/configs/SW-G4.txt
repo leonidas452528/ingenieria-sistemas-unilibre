@@ -1,0 +1,123 @@
+! SW-G4 — gestión 172.16.5.37
+! ===== 1) BOOT por consola =====
+hostname SW-G4
+no ip domain-lookup
+enable secret cisco
+username cisco privilege 15 secret cisco
+line con 0
+ logging synchronous
+ exec-timeout 0 0
+line vty 0 4
+ login local
+ transport input telnet
+ exec-timeout 30 0
+exit
+vlan 300
+ name TRANSITO_R5
+exit
+interface Fa0/20
+ description [Central] LAPTOP gestion
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk allowed vlan 300
+ switchport nonegotiate
+ no shutdown
+exit
+interface Fa0/21
+ description [Central] TRANSITO Router0 Fa0/1
+ switchport mode access
+ switchport access vlan 300
+ spanning-tree portfast
+ no shutdown
+exit
+interface Fa0/22
+ description [Central] TRANSITO Router1 Fa0/1
+ switchport mode access
+ switchport access vlan 300
+ spanning-tree portfast
+ no shutdown
+exit
+interface Fa0/23
+ description [Central] TRANSITO Router2 Fa0/1
+ switchport mode access
+ switchport access vlan 300
+ spanning-tree portfast
+ no shutdown
+exit
+interface Fa0/24
+ description [Central] TRANSITO Router3 Fa0/1
+ switchport mode access
+ switchport access vlan 300
+ spanning-tree portfast
+ no shutdown
+exit
+interface Vlan300
+ description Gestion (sin gateways de usuario)
+ ip address 172.16.5.37 255.255.255.248
+ no shutdown
+exit
+no ip routing
+ip default-gateway 172.16.5.33
+! ===== 2) COMPLETA (incluye el boot) =====
+hostname SW-G4
+no ip domain-lookup
+enable secret cisco
+username cisco privilege 15 secret cisco
+line con 0
+ logging synchronous
+ exec-timeout 0 0
+line vty 0 4
+ login local
+ transport input telnet
+ exec-timeout 30 0
+exit
+vlan 300
+ name TRANSITO_R5
+exit
+interface Fa0/20
+ description [Central] LAPTOP gestion
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk allowed vlan 300
+ switchport nonegotiate
+ no shutdown
+exit
+interface Fa0/21
+ description [Central] TRANSITO Router0 Fa0/1
+ switchport mode access
+ switchport access vlan 300
+ spanning-tree portfast
+ no shutdown
+exit
+interface Fa0/22
+ description [Central] TRANSITO Router1 Fa0/1
+ switchport mode access
+ switchport access vlan 300
+ spanning-tree portfast
+ no shutdown
+exit
+interface Fa0/23
+ description [Central] TRANSITO Router2 Fa0/1
+ switchport mode access
+ switchport access vlan 300
+ spanning-tree portfast
+ no shutdown
+exit
+interface Fa0/24
+ description [Central] TRANSITO Router3 Fa0/1
+ switchport mode access
+ switchport access vlan 300
+ spanning-tree portfast
+ no shutdown
+exit
+interface Vlan300
+ description Gestion (sin gateways de usuario)
+ ip address 172.16.5.37 255.255.255.248
+ no shutdown
+exit
+no ip routing
+ip default-gateway 172.16.5.33
+default interface range FastEthernet0/1 - 19
+no vlan 310,320,330,340,350,360,370,380
+end
+write memory

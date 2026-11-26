@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Primos y Palíndromos</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px;
+      gap: 30px;
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      color: #7dd3fc;
+      text-align: center;
+      letter-spacing: 0.5px;
+    }
+
+    .cards {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
+      max-width: 900px;
+    }
+
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 28px 32px;
+      flex: 1;
+      min-width: 280px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card h2 {
+      font-size: 1rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .card .numero {
+      font-size: 3rem;
+      font-weight: 700;
+      color: #38bdf8;
+      line-height: 1;
+    }
+
+    .card .rango {
+      font-size: 0.85rem;
+      color: #64748b;
+    }
+
+    .card .tiempo {
+      font-size: 0.8rem;
+      color: #4ade80;
+      background: #052e16;
+      border: 1px solid #166534;
+      padding: 4px 10px;
+      border-radius: 6px;
+      width: fit-content;
+    }
+
+    .card .algoritmo {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      border-top: 1px solid #334155;
+      padding-top: 12px;
+      line-height: 1.6;
+    }
+
+    .card .algoritmo strong {
+      color: #f8b400;
+    }
+
+    /* Ejemplos */
+    .ejemplos-section {
+      width: 100%;
+      max-width: 900px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 24px 28px;
+    }
+
+    .ejemplos-section h2 {
+      font-size: 1rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+    }
+
+    .fila-palindromos {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .pill {
+      background: #0f172a;
+      border: 1px solid #38bdf8;
+      color: #38bdf8;
+      border-radius: 8px;
+      padding: 5px 14px;
+      font-size: 0.9rem;
+      font-family: monospace;
+    }
+
+    .pill.ultimo { border-color: #f472b6; color: #f472b6; }
+
+    .separador {
+      color: #475569;
+      font-size: 0.8rem;
+      width: 100%;
+      margin: 8px 0 4px;
+    }
+
+    /* Barra de carga */
+    #loader {
+      color: #94a3b8;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .spinner {
+      width: 18px; height: 18px;
+      border: 3px solid #334155;
+      border-top-color: #38bdf8;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    #resultados { display: none; width: 100%; max-width: 900px; display: flex; flex-direction: column; align-items: center; gap: 30px; }
+  </style>
+</head>
+<body>
+
+  <h1>Primos &amp; Palíndromos — Búsqueda eficiente</h1>
+
+  <div id="loader">
+    <div class="spinner"></div>
+    Calculando...
+  </div>
+
+  <div id="resultados" style="display:none;">
+    <div class="cards">
+      <!-- Card Primos -->
+      <div class="card">
+        <h2>Números Primos</h2>
+        <div class="numero" id="total-primos">—</div>
+        <div class="rango">Entre 1,000,000 y 2,000,000</div>
+        <div class="tiempo" id="tiempo-primos"></div>
+        <div class="algoritmo">
+          <strong>Criba de Eratóstenes segmentada</strong><br>
+          Solo se necesitan primos hasta <strong>√2,000,000 ≈ 1,414</strong>
+          (231 primos) para tachar todos los compuestos del rango.
+          El patrón: por cada primo <em>p</em>, se saltan múltiplos
+          de <em>p</em> en <em>p</em> dentro del segmento.
+        </div>
+      </div>
+
+      <!-- Card Palíndromos -->
+      <div class="card">
+        <h2>Números Palíndromos ≥ 7 cifras</h2>
+        <div class="numero" id="total-palindromos">—</div>
+        <div class="rango">Entre 1,000,000 y 10,000,000</div>
+        <div class="tiempo">Sin iteración — cálculo combinatorio</div>
+        <div class="algoritmo">
+          <strong>Patrón espejo:</strong> en un palíndromo de 7 dígitos
+          <code>d1 d2 d3 d4 d3 d2 d1</code>, la mitad izquierda lo
+          determina todo.<br><br>
+          <strong>d1</strong> ∈ [1..9] → 9 opciones<br>
+          <strong>d2, d3, d4</strong> ∈ [0..9] → 10³ opciones<br>
+          <strong>Total = 9 × 10³ = 9,000</strong><br><br>
+          Los de 8 dígitos empiezan en <strong>10,000,001 &gt; 10M</strong> → ninguno en el rango.
+        </div>
+      </div>
+    </div>
+
+    <!-- Ejemplos de palíndromos -->
+    <div class="ejemplos-section">
+      <h2>Ejemplos de palíndromos de 7 dígitos</h2>
+      <div class="fila-palindromos" id="pills-primeros"></div>
+      <div class="separador">...</div>
+      <div class="fila-palindromos" id="pills-ultimos"></div>
+    </div>
+  </div>
+
+  <script>
+    // ============================================================
+    // 1. PRIMOS: Criba de Eratóstenes Segmentada
+    // ============================================================
+    function contarPrimos() {
+      const INICIO = 1_000_000, FIN = 2_000_000;
+      const raiz = Math.ceil(Math.sqrt(FIN));
+
+      const cribaBase = new Uint8Array(raiz + 1).fill(1);
+      cribaBase[0] = cribaBase[1] = 0;
+      const primosBase = [];
+      for (let i = 2; i <= raiz; i++) {
+        if (cribaBase[i]) {
+          primosBase.push(i);
+          for (let j = i * i; j <= raiz; j += i) cribaBase[j] = 0;
+        }
+      }
+
+      const segmento = new Uint8Array(FIN - INICIO + 1).fill(1);
+      for (const p of primosBase) {
+        let primero = Math.ceil(INICIO / p) * p;
+        if (primero === p) primero += p;
+        for (let j = primero; j <= FIN; j += p) segmento[j - INICIO] = 0;
+      }
+
+      let cuenta = 0;
+      for (let i = 0; i < segmento.length; i++) if (segmento[i]) cuenta++;
+      return cuenta;
+    }
+
+    // ============================================================
+    // 2. PALÍNDROMOS: Conteo combinatorio
+    // ============================================================
+    function contarPalindromos() {
+      const p7 = 9 * 10 * 10 * 10; // 9,000
+      const p8enRango = 0;          // mínimo 8-dígitos: 10,000,001 > 10M
+      return p7 + p8enRango;
+    }
+
+    function generarPalindromos7(desde, cantidad) {
+      const lista = [];
+      for (let s = desde; s < desde + cantidad; s++) {
+        const str = String(s);
+        lista.push(Number(str + str.slice(0, 3).split('').reverse().join('')));
+      }
+      return lista;
+    }
+
+    // ============================================================
+    // Ejecutar y mostrar
+    // ============================================================
+    // Usamos setTimeout para que el spinner alcance a renderizar
+    setTimeout(() => {
+      const t0 = performance.now();
+      const totalPrimos = contarPrimos();
+      const t1 = performance.now();
+
+      const totalPalindromos = contarPalindromos();
+
+      const primeros = generarPalindromos7(1000, 8);
+      const ultimos  = generarPalindromos7(10000 - 8, 8);
+
+      // Mostrar resultados
+      document.getElementById('loader').style.display = 'none';
+      document.getElementById('resultados').style.display = 'flex';
+
+      document.getElementById('total-primos').textContent =
+        totalPrimos.toLocaleString('es-CO');
+      document.getElementById('tiempo-primos').textContent =
+        `Calculado en ${(t1 - t0).toFixed(1)} ms`;
+
+      document.getElementById('total-palindromos').textContent =
+        totalPalindromos.toLocaleString('es-CO');
+
+      // Pills primeros
+      const contenedorP = document.getElementById('pills-primeros');
+      primeros.forEach(n => {
+        const pill = document.createElement('span');
+        pill.className = 'pill';
+        pill.textContent = n.toLocaleString('es-CO');
+        contenedorP.appendChild(pill);
+      });
+
+      // Pills últimos
+      const contenedorU = document.getElementById('pills-ultimos');
+      ultimos.forEach(n => {
+        const pill = document.createElement('span');
+        pill.className = 'pill ultimo';
+        pill.textContent = n.toLocaleString('es-CO');
+        contenedorU.appendChild(pill);
+      });
+    }, 50);
+  </script>
+</body>
+</html>

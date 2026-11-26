@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node primos-palindromos.js)",
+      "Bash(start \"d:\\\\Documentos\\\\Universidad\\\\U Libre\\\\Quinto semestre\\\\Programacion web\\\\Corte 2\\\\primos-palindromos.html\")",
+      "Bash(python -c \"import platform; print\\(platform.architecture\\(\\)[0]\\)\")",
+      "Bash(pip install *)",
+      "Bash(netstat -ano)",
+      "PowerShell(netstat -ano)",
+      "PowerShell(Get-Command mongod -ErrorAction SilentlyContinue)",
+      "PowerShell(Get-ChildItem \"C:\\\\Program Files\\\\MongoDB\\\\\" -Recurse -Filter \"mongod.exe\" -ErrorAction SilentlyContinue; Get-ChildItem \"$env:USERPROFILE\\\\AppData\\\\Local\\\\MongoDBCompass\\\\\" -ErrorAction SilentlyContinue | Select-Object Name)",
+      "Bash(python seed.py)",
+      "Bash(python -m uvicorn main:app --reload)",
+      "Bash(curl -s http://127.0.0.1:8000/health)",
+      "Bash(curl -s http://127.0.0.1:8000/api/estudiantes)",
+      "Bash(python -m json.tool)",
+      "Bash(python -c \"import sys; print\\(sys.getdefaultencoding\\(\\), sys.stdout.encoding\\)\")",
+      "Bash(python -c ' *)"
+    ]
+  }
+}
