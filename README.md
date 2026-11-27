@@ -17,7 +17,6 @@ Mi trabajo de clase organizado por semestre: código, parciales y laboratorios. 
 | — | [Otros](otros) | Parciales de SQL, notebooks de evaluaciones (EA2, EA3), examen de ALU, portafolio de inversiones con ML | SQL, Jupyter, pandas, scikit-learn |
 
 ## Proyectos con repositorio propio
-- [SafeBike / PMVBike](https://github.com/leonidas452528/safebike-pmvbike), Ingeniería de Software
 - [GestorPPL](https://github.com/leonidas452528/gestor-ppl), Ingeniería de Software II
 - [Traductor de lengua de señas](https://github.com/leonidas452528/traductor-lengua-senas), Introducción a la IA
 - [Carrito ESP32 detector de gas](https://github.com/leonidas452528/carrito-esp32-detector-gas), Electrónica Digital
